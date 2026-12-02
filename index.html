@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum Genesis — Betfair Exchange & Pinnacle Order-Flow Terminal</title>
+<meta name="description" content="Real-time Betfair Exchange liquidity tracker, 3-tick BACK/LAY order book depth, Pinnacle sharp odds movement & football market telemetry.">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Quantum Genesis — Betfair Exchange & Pinnacle Terminal">
+<meta property="og:description" content="Live Betfair money flow, Pinnacle sharp steam & order-book depth telemetry.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://genesisquantum9-cmd.github.io/quantum-radar/">
+<link rel="canonical" href="https://genesisquantum9-cmd.github.io/quantum-radar/">
+<style>
+  :root { --bg:#060911; --panel:#0d1322; --card:#111827; --border:#1f2937; --border-hi:#374151; --cyan:#00e5ff; --green:#10b981; --gold:#f59e0b; --red:#ef4444; --text:#f9fafb; --muted:#9ca3af; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { background:var(--bg); color:var(--text); line-height:1.5; padding-bottom:95px; }
+  .topbar { background:rgba(13,19,34,0.96); border-bottom:1px solid var(--border); padding:12px 16px; position:sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center; gap:10px; backdrop-filter:blur(12px); }
+  .brand { font-weight:900; font-size:14px; letter-spacing:0.5px; display:flex; align-items:center; gap:8px; color:#fff; }
+  .brand-tag { background:rgba(0,229,255,0.12); color:var(--cyan); border:1px solid rgba(0,229,255,0.4); font-size:10px; padding:2px 7px; border-radius:4px; font-weight:800; }
+  .live-dot { width:9px; height:9px; background:var(--green); border-radius:50%; box-shadow:0 0 12px var(--green); animation:pulse 1.5s infinite; flex-shrink:0; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.35;transform:scale(1.25);} }
+  .lang-select { background:#111827; color:#fff; border:1px solid var(--cyan); padding:6px 10px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; outline:none; }
+  .container { max-width:1080px; margin:0 auto; padding:18px 14px; }
+  .hero { background:radial-gradient(circle at top right,rgba(0,229,255,0.12),transparent 55%),linear-gradient(145deg,#0d1322 0%,#111827 100%); border:1px solid var(--border-hi); border-radius:18px; padding:26px 20px; margin-bottom:22px; box-shadow:0 15px 40px rgba(0,0,0,0.55); }
+  .hero-badge { display:inline-block; background:rgba(16,185,129,0.14); color:var(--green); border:1px solid rgba(16,185,129,0.4); font-size:11px; font-weight:800; padding:4px 12px; border-radius:20px; margin-bottom:12px; text-transform:uppercase; }
+  .hero h1 { font-size:25px; font-weight:900; margin-bottom:10px; color:#fff; line-height:1.2; }
+  .hero p { color:var(--muted); font-size:14px; max-width:760px; margin-bottom:20px; }
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat-box { background:rgba(6,9,17,0.78); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .stat-val { font-size:22px; font-weight:900; color:var(--green); font-variant-numeric:tabular-nums; }
+  .stat-lbl { font-size:11px; color:var(--muted); text-transform:uppercase; font-weight:700; margin-top:2px; }
+  .cta-group { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn-vip { background:linear-gradient(90deg,#f59e0b,#ea580c); color:#fff; text-decoration:none; font-weight:800; font-size:14px; padding:14px 22px; border-radius:10px; border:none; cursor:pointer; box-shadow:0 6px 24px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:8px; }
+  .btn-tg { background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; text-decoration:none; font-weight:700; font-size:14px; padding:14px 18px; border-radius:10px; display:inline-flex; align-items:center; gap:8px; }
+  .pro-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px; margin-bottom:22px; }
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; }
+  .panel-title { font-size:15px; font-weight:800; color:#fff; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .panel-sub { font-size:12px; color:var(--muted); margin-bottom:14px; }
+  .calc-row label { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+  .calc-row label b { color:var(--cyan); font-size:15px; }
+  input[type=range] { width:100%; accent-color:var(--cyan); cursor:pointer; }
+  .calc-out { display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#060911; border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:10px; }
+  .calc-box span { font-size:11px; color:var(--muted); display:block; text-transform:uppercase; }
+  .calc-box b { font-size:20px; color:var(--green); font-weight:900; }
+  .calc-note { font-size:12px; color:var(--gold); margin-top:10px; font-weight:700; }
+  .sec-title { font-size:17px; font-weight:900; margin:24px 0 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .badge { background:rgba(16,185,129,0.15); color:var(--green); border:1px solid var(--green); padding:3px 9px; border-radius:6px; font-size:11px; font-weight:800; }
+  .badge-gold { background:rgba(245,158,11,0.15); color:var(--gold); border:1px solid var(--gold); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card-free { border-color:rgba(0,229,255,0.45); box-shadow:0 0 24px rgba(0,229,255,0.06); }
+  .card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px; color:var(--muted); font-weight:600; flex-wrap:wrap; gap:6px; }
+  .match-title { font-size:17px; font-weight:900; color:#fff; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; background:#060911; padding:12px; border-radius:10px; font-size:13px; border:1px solid #1e293b; }
+  .m-item span { display:block; font-size:10px; color:var(--muted); text-transform:uppercase; font-weight:700; }
+  .m-item b { color:var(--cyan); font-size:13.5px; font-weight:800; }
+  .telemetry-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:10px; }
+  .t-box { background:rgba(255,255,255,0.025); border:1px solid #1e293b; border-radius:8px; padding:8px 10px; font-size:12px; color:#d1d5db; }
+  .t-box b { display:block; font-size:11px; text-transform:uppercase; color:var(--gold); margin-bottom:2px; }
+  .dyn-bar { margin-top:10px; font-size:12.5px; font-weight:700; color:#e2e8f0; background:rgba(0,229,255,0.06); padding:8px 12px; border-radius:8px; border-left:3px solid var(--cyan); }
+  .blur-text { filter:blur(6px); user-select:none; color:#9ca3af; }
+  .lock-overlay { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:rgba(245,158,11,0.08); border:1px dashed var(--gold); border-radius:10px; padding:12px 14px; margin-top:12px; }
+  .lock-overlay span { font-size:13px; color:var(--gold); font-weight:700; }
+  .btn-sm { background:var(--gold); color:#000; font-weight:800; font-size:12px; padding:8px 16px; border-radius:8px; border:none; cursor:pointer; }
+  table.audit-tbl { width:100%; border-collapse:collapse; font-size:12.5px; color:#e5e7eb; }
+  table.audit-tbl td, table.audit-tbl th { padding:7px 6px; border-bottom:1px solid #1e293b; text-align:left; }
+  table.audit-tbl th { color:#9ca3af; font-size:11px; text-transform:uppercase; }
+  .trust-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:12px; }
+  .trust-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  .trust-card h4 { font-size:14px; font-weight:800; color:var(--cyan); margin-bottom:6px; }
+  .trust-card p { font-size:12.5px; color:var(--muted); }
+  .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+  .faq-item h4 { font-size:14px; font-weight:800; color:#fff; margin-bottom:4px; }
+  .faq-item p { font-size:13px; color:var(--muted); }
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999; align-items:center; justify-content:center; padding:16px; }
+  .modal-bg.open { display:flex; }
+  .modal { background:#0f172a; border:1px solid var(--gold); border-radius:18px; max-width:460px; width:100%; padding:24px; text-align:center; box-shadow:0 0 45px rgba(245,158,11,0.3); }
+  .modal h3 { font-size:20px; margin-bottom:8px; color:var(--gold); font-weight:900; }
+  .modal p { font-size:13px; color:var(--muted); margin-bottom:14px; }
+  .pay-methods { text-align:left; background:#060911; padding:12px; border-radius:12px; margin-bottom:16px; font-size:12.5px; border:1px solid var(--border); }
+  .pay-methods div { padding:6px 0; border-bottom:1px solid #1e293b; }
+  .pay-methods div:last-child { border:none; }
+  .sticky-footer { position:fixed; bottom:0; left:0; right:0; background:rgba(13,19,34,0.96); border-top:1px solid var(--border); padding:10px 16px; display:flex; justify-content:center; z-index:90; backdrop-filter:blur(10px); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="live-dot"></div>
+    <span>QUANTUM GENESIS</span>
+    <span class="brand-tag">BETFAIR + PINNACLE</span>
+  </div>
+  <select id="lang-sel" class="lang-select" onchange="setLang(this.value)">
+    <option value="en">🇬🇧 English</option>
+    <option value="es">🇪🇸 Español</option>
+    <option value="de">🇩🇪 Deutsch</option>
+    <option value="fr">🇫🇷 Français</option>
+    <option value="pt">🇵🇹 Português</option>
+    <option value="ru">🇷🇺 Русский</option>
+  </select>
+</div>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-badge" id="t-badge">BETFAIR EXCHANGE & PINNACLE ORDER-FLOW TERMINAL</div>
+    <h1 id="t-title">REAL-TIME SHARP MONEY & ORDER BOOK RADAR</h1>
+    <p id="t-sub">Live 3-tick Betfair Exchange order book imbalance (BACK vs LAY), institutional liquidity spikes, Pinnacle line divergence, and pre-match telemetry — capped at 100 regulars to protect line value.</p>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="val-roi">+21.1%</div><div class="stat-lbl" id="t-s1">Historical ROI (1u flat)</div></div>
+      <div class="stat-box"><div class="stat-val" id="val-wr">59.1%</div><div class="stat-lbl" id="t-s2">Audited Hit Rate</div></div>
+      <div class="stat-box"><div class="stat-val">100 MAX</div><div class="stat-lbl" id="t-s3">Closed VIP Member Cap</div></div>
+      <div class="stat-box"><div class="stat-val" id="total-mk">2,424</div><div class="stat-lbl" id="t-s4">Tracked Markets</div></div>
+    </div>
+    <div class="cta-group">
+      <button class="btn-vip" onclick="openModal()">💎 <span id="t-btn-vip">JOIN CLOSED VIP ($60/mo — Card / Crypto)</span></button>
+      <a class="btn-tg" href="https://t.me/real_profit_signals" target="_blank">✈️ <span id="t-btn-tg">Free Telegram Feed</span></a>
+    </div>
+  </div>
+
+  <div class="pro-grid">
+    <div class="panel">
+      <div class="panel-title">
+        <span id="t-tr-title">📊 Live Audited Ledger (Wins & Losses)</span>
+        <span class="badge" id="val-updated">Syncing...</span>
+      </div>
+      <div class="panel-sub" id="t-tr-sub">Automatic settlement log pulled directly from quantum_bot.db — both wins and losses published without editing.</div>
+      <div style="overflow-x:auto">
+        <table class="audit-tbl">
+          <thead><tr><th>Match</th><th>Side @ Odd</th><th>FT</th><th>Pool</th></tr></thead>
+          <tbody id="settled-tbody"><tr><td colspan="4">Loading live audit...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span id="t-calc-title">🧮 Bankroll & Subscription Simulator</span>
+        <span class="badge badge-gold">5% FLAT</span>
+      </div>
+      <div class="panel-sub" id="t-calc-sub">Historical DB simulation (not guaranteed future profit). Drawdowns happen — disciplined bankroll management required.</div>
+      <div class="calc-row">
+        <label><span id="t-bank-lbl">Working Bankroll:</span> <b id="bank-val">$1,000</b></label>
+        <input type="range" id="bank-slider" min="200" max="5000" step="50" value="1000" oninput="updateCalc()">
+      </div>
+      <div class="calc-out">
+        <div class="calc-box"><span id="t-prof-lbl">Est. Monthly Gross</span><b id="prof-val">+$432</b></div>
+        <div class="calc-box"><span id="t-net-lbl">Net After $60 VIP</span><b id="net-val" style="color:var(--cyan)">+$372/mo</b></div>
+      </div>
+      <div class="calc-note" id="calc-note">Data-only telemetry. No blind tailing.</div>
+    </div>
+  </div>
+
+  <div class="sec-title">
+    <span id="t-live-hd">📡 LIVE PRE-MATCH ORDER FLOW (BETFAIR & PINNACLE)</span>
+    <span class="badge" id="t-live-badge">AUTO-SYNC 10M</span>
+  </div>
+  <div id="live-container"><div class="card">Loading live Betfair stream...</div></div>
+
+  <div class="sec-title">
+    <span id="t-won-hd">🏆 RECENT SETTLED HIGH-LIQUIDITY WINS</span>
+    <span class="badge badge-gold" id="t-won-badge">VERIFIED FT</span>
+  </div>
+  <div id="won-container"></div>
+
+  <div class="sec-title"><span id="t-trust-hd">🛡️ HOW THE SCANNER WORKS</span></div>
+  <div class="trust-grid">
+    <div class="trust-card"><h4 id="t-g1-t">1. Betfair Stream API + Pinnacle</h4><p id="t-g1-d">Tracks real matched volume in EUR, 3-tick BACK/LAY book depth, and sharp line confirmation before soft books adjust.</p></div>
+    <div class="trust-card"><h4 id="t-g2-t">2. Strictly Capped at 100 Regulars</h4><p id="t-g2-d">Once 100 spots fill, access locks so our own group never moves thinner pre-match lines against itself.</p></div>
+    <div class="trust-card"><h4 id="t-g3-t">3. Instant Card & Crypto Access</h4><p id="t-g3-d">Automated invite link via Telegram Tribute (Visa/MasterCard/Apple Pay) or CryptoBot (USDT / TON).</p></div>
+  </div>
+
+  <div class="sec-title"><span id="t-faq-hd">❓ FAQ</span></div>
+  <div class="faq-item"><h4 id="t-q1">Do I need a Betfair Exchange account?</h4><p id="t-a1">No. Betfair is our sharp-money radar. You can execute at Pinnacle, Bet365, Stake, or any local bookmaker before odds collapse.</p></div>
+  <div class="faq-item"><h4 id="t-q2">What do I get inside Quantum Genesis VIP ($60/mo)?</h4><p id="t-a2">24/7 real-time Telegram alerts with full match names, order-book imbalance, Pinnacle spreads, and zero delay across all leagues.</p></div>
+</div>
+
+<div class="sticky-footer">
+  <button class="btn-vip" onclick="openModal()" style="width:100%;max-width:540px;justify-content:center;">
+    🔓 <span id="t-foot-cta">UNLOCK 24/7 VIP ORDER-FLOW FEED ($60/MO)</span>
+  </button>
+</div>
+
+<div class="modal-bg" id="payModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3>💎 QUANTUM GENESIS VIP</h3>
+    <p id="t-mod-desc">Instant 24/7 access to the private Betfair & Pinnacle order-flow channel (capped at 100 members).</p>
+    <div class="pay-methods">
+      <div id="t-pm1">💳 <b>Cards / Apple & Google Pay:</b> Instant via official @tribute</div>
+      <div id="t-pm2">🪙 <b>Crypto (Zero Borders):</b> USDT (TRC20/TON) & TON via CryptoBot</div>
+      <div id="t-pm3">⚡ <b>Delivery:</b> Automated private invite link right after checkout</div>
+    </div>
+    <a class="btn-vip" href="https://t.me/tribute/app?startapp=sUWV" target="_blank" style="width:100%;justify-content:center;margin-bottom:10px;">
+      🚀 <span id="t-mod-pay">PAY BY CARD — TRIBUTE ($60/mo)</span>
+    </a>
+    <a class="btn-vip" href="https://t.me/send?start=SB4p1wRZJQ8D84MzY6" target="_blank" style="width:100%;justify-content:center;margin-bottom:10px;background:linear-gradient(135deg,#0ea5e9,#2563eb);">
+      🪙 <span id="t-mod-crypto">PAY WITH USDT / TON — CRYPTOBOT ($60)</span>
+    </a>
+    <a class="btn-tg" href="https://t.me/real_profit_signals" target="_blank" style="width:100%;justify-content:center;margin-bottom:10px;">
+      ✈️ <span id="t-mod-tg">PREVIEW FREE TELEGRAM FEED</span>
+    </a>
+    <button onclick="closeModal()" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:13px;" id="t-mod-close">Close</button>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  en: {
+    badge:"BETFAIR EXCHANGE & PINNACLE ORDER-FLOW TERMINAL", title:"REAL-TIME SHARP MONEY & ORDER BOOK RADAR",
+    sub:"Live 3-tick Betfair Exchange order book imbalance (BACK vs LAY), institutional liquidity spikes, Pinnacle line divergence, and pre-match telemetry — capped at 100 regulars.",
+    s1:"Historical ROI (1u)", s2:"Audited Hit Rate", s3:"Closed VIP Cap", s4:"Tracked Markets",
+    btnVip:"JOIN CLOSED VIP ($60/mo — Card / Crypto)", btnTg:"Free Telegram Feed",
+    trTitle:"📊 Live Audited Ledger (Wins & Losses)", trSub:"Automatic settlement log from quantum_bot.db — wins and losses shown without deletion.",
+    calcTitle:"🧮 Bankroll & VIP Simulator", calcSub:"Historical DB simulation (not guaranteed). Drawdowns happen — discipline required.",
+    bankLbl:"Working Bankroll:", profLbl:"Est. Monthly Gross", netLbl:"Net After $60 VIP",
+    liveHd:"📡 LIVE PRE-MATCH ORDER FLOW (BETFAIR & PINNACLE)", liveBadge:"AUTO-SYNC",
+    wonHd:"🏆 RECENT HIGH-LIQUIDITY SETTLED WINS", wonBadge:"VERIFIED FT",
+    trustHd:"🛡️ HOW THE SCANNER WORKS",
+    g1t:"1. Betfair Stream API + Pinnacle", g1d:"Tracks real matched volume in EUR, 3-tick BACK/LAY depth, and sharp line confirmation.",
+    g2t:"2. Strictly Capped at 100 Regulars", g2d:"Once 100 spots fill, doors lock so the group never moves thinner pre-match lines.",
+    g3t:"3. Instant Card & Crypto Access", g3d:"Automated invite via Telegram Tribute (Cards/Apple Pay) or CryptoBot (USDT/TON).",
+    faqHd:"❓ FAQ", q1:"Do I need a Betfair Exchange account?", a1:"No. Betfair is our sharp-money radar. Bet at Pinnacle, Bet365, Stake, or any bookie before odds drop.",
+    q2:"What is inside Quantum Genesis VIP ($60/mo)?", a2:"24/7 real-time alerts with full match names, order-book depth, Pinnacle spreads & zero delay.",
+    footCta:"UNLOCK 24/7 VIP ORDER-FLOW FEED ($60/MO)",
+    modDesc:"Instant 24/7 access to the private Betfair & Pinnacle order-flow channel (max 100 members).",
+    modPay:"PAY BY CARD — TRIBUTE ($60/mo)", modCrypto:"PAY WITH USDT / TON — CRYPTOBOT ($60)", modTg:"PREVIEW FREE TELEGRAM FEED", modClose:"Close",
+    openLbl:"🔓 OPEN SAMPLE", vipLbl:"🔒 VIP ONLY", lockedMsg:"🔒 Locked — Full Match Name, Target Side & Live Alert Inside VIP", unlockBtn:"Unlock ($60)",
+    emptyLive:"Scanning Betfair Exchange for fresh pre-match anomalies (next sync in ~10 min)...",
+    lblPool:"Pool", lblFlow:"Money Flow", lblTarget:"Target & Odd", lblPin:"Betfair vs Pinnacle", lblBook:"Book BACK / LAY", lblExtra:"Extra Markets", lblForm:"Form", lblPois:"Poisson"
+  },
+  es: {
+    badge:"TERMINAL DE FLUJO DE DINERO BETFAIR & PINNACLE", title:"RADAR EN VIVO DE DINERO INTELIGENTE",
+    sub:"Desequilibrio real del libro de órdenes (BACK/LAY), picos de liquidez en Betfair y movimiento de Pinnacle antes de que caigan las cuotas. Limitado a 100 miembros.",
+    s1:"ROI Histórico (1u)", s2:"Acierto Auditado", s3:"Límite VIP", s4:"Mercados Auditados",
+    btnVip:"UNIRSE AL VIP ($60/mes — Tarjeta / Cripto)", btnTg:"Canal Telegram Gratis",
+    trTitle:"📊 Registro Auditado en Vivo (Ganadas y Perdidas)", trSub:"Resultados automáticos directos de quantum_bot.db sin borrar pérdidas.",
+    calcTitle:"🧮 Simulador de Bankroll y VIP", calcSub:"Simulación histórica (no garantizada). La gestión del bankroll es clave.",
+    bankLbl:"Tu Bankroll:", profLbl:"Bruto Mensual Est.", netLbl:"Neto tras $60 VIP",
+    liveHd:"📡 FLUJO PRE-PARTIDO EN VIVO (BETFAIR & PINNACLE)", liveBadge:"AUTO-SYNC",
+    wonHd:"🏆 VICTORIAS RECIENTES DE ALTA LIQUIDEZ", wonBadge:"VERIFICADO",
+    trustHd:"🛡️ CÓMO FUNCIONA EL ESCÁNER",
+    g1t:"1. Betfair Stream API + Pinnacle", g1d:"Rastrea volumen real en EUR, profundidad BACK/LAY y confirmación de líneas sharp.",
+    g2t:"2. Límite Estricto de 100 Miembros", g2d:"Al llegar a 100 plazas cerramos el acceso para no mover las cuotas del mercado.",
+    g3t:"3. Acceso Instantáneo (Tarjeta / USDT)", g3d:"Invitación automática vía Telegram Tribute o CryptoBot (USDT/TON).",
+    faqHd:"❓ PREGUNTAS FRECUENTES", q1:"¿Necesito cuenta en Betfair Exchange?", a1:"No. Betfair es el radar. Puedes apostar en Pinnacle, Bet365, Stake o tu casa habitual.",
+    q2:"¿Qué incluye Quantum Genesis VIP ($60/mes)?", a2:"Alertas 24/7 en tiempo real con equipos, libro de órdenes y spreads de Pinnacle sin retraso.",
+    footCta:"DESBLOQUEAR SEÑALES VIP 24/7 ($60/MES)",
+    modDesc:"Acceso 24/7 al canal privado de flujo de órdenes Betfair y Pinnacle (máximo 100 miembros).",
+    modPay:"PAGAR CON TARJETA — TRIBUTE ($60/mes)", modCrypto:"PAGAR EN USDT / TON — CRYPTOBOT ($60)", modTg:"VER CANAL GRATIS", modClose:"Cerrar",
+    openLbl:"🔓 MUESTRA ABIERTA", vipLbl:"🔒 SOLO VIP", lockedMsg:"🔒 Bloqueado — Partido, Selección y Alerta en Vivo dentro del VIP", unlockBtn:"Desbloquear ($60)",
+    emptyLive:"Escaneando Betfair Exchange en busca de nuevas anomalías pre-partido...",
+    lblPool:"Volumen", lblFlow:"Flujo de Dinero", lblTarget:"Selección y Cuota", lblPin:"Betfair vs Pinnacle", lblBook:"Libro BACK / LAY", lblExtra:"Mercados Extra", lblForm:"Forma", lblPois:"Poisson"
+  },
+  de: {
+    badge:"BETFAIR EXCHANGE & PINNACLE ORDER-FLOW TERMINAL", title:"ECHTZEIT SMART-MONEY & ORDERBUCH-RADAR",
+    sub:"Live 3-Tick Betfair Orderbuch-Imbalance (BACK vs LAY), Liquiditätsspitzen und Pinnacle-Quotenbewegungen vor dem Markt-Drop — streng limitiert auf 100 Mitglieder.",
+    s1:"Historischer ROI (1u)", s2:"Geprüfte Trefferquote", s3:"VIP-Limit", s4:"Analysierte Märkte",
+    btnVip:"VIP BEITRETEN ($60/Monat — Karte / Krypto)", btnTg:"Kostenloser Telegram-Feed",
+    trTitle:"📊 Live-Audit-Protokoll (Siege & Verluste)", trSub:"Automatische Abrechnung direkt aus quantum_bot.db — volle Transparenz.",
+    calcTitle:"🧮 Bankroll- & VIP-Simulator", calcSub:"Historische Simulation (keine Garantie). Diszipliniertes Bankroll-Management erforderlich.",
+    bankLbl:"Dein Bankroll:", profLbl:"Gesch. Brutto/Monat", netLbl:"Netto nach $60 VIP",
+    liveHd:"📡 LIVE PRE-MATCH ORDER-FLOW (BETFAIR & PINNACLE)", liveBadge:"AUTO-SYNC",
+    wonHd:"🏆 AKTUELLE HIGH-LIQUIDITY GEWINNE", wonBadge:"VERIFIZIERT",
+    trustHd:"🛡️ SO FUNKTIONIERT DER SCANNER",
+    g1t:"1. Betfair Stream API + Pinnacle", g1d:"Erfasst echtes Volumen in EUR, BACK/LAY-Tiefe und Sharp-Line-Bestätigung.",
+    g2t:"2. Streng auf 100 Plätze begrenzt", g2d:"Nach 100 Mitgliedern schließen wir den Zugang, um unsere eigenen Quoten zu schützen.",
+    g3t:"3. Sofortzugang per Karte & Krypto", g3d:"Automatischer Einladungslink über Telegram Tribute oder CryptoBot (USDT/TON).",
+    faqHd:"❓ HÄUFIGE FRAGEN", q1:"Brauche ich ein Betfair-Konto?", a1:"Nein. Betfair dient als Radar. Du kannst bei Pinnacle, Bet365 oder jedem Buchmacher wetten.",
+    q2:"Was bietet Quantum Genesis VIP ($60/Monat)?", a2:"24/7 Echtzeit-Signale mit allen Teams, Orderbuch-Tiefe und Pinnacle-Spreads ohne Verzögerung.",
+    footCta:"24/7 VIP ORDER-FLOW FREISCHALTEN ($60/MONAT)",
+    modDesc:"Sofortiger 24/7-Zugang zum privaten Betfair & Pinnacle Kanal (max. 100 Mitglieder).",
+    modPay:"KARTE / APPLE PAY — TRIBUTE ($60)", modCrypto:"USDT / TON — CRYPTOBOT ($60)", modTg:"KOSTENLOSEN KANAL TESTEN", modClose:"Schließen",
+    openLbl:"🔓 OFFENES BEISPIEL", vipLbl:"🔒 NUR VIP", lockedMsg:"🔒 Gesperrt — Spielname, Auswahl & Live-Signal im VIP-Kanal", unlockBtn:"Freischalten ($60)",
+    emptyLive:"Scanne Betfair Exchange nach neuen Pre-Match-Anomalien...",
+    lblPool:"Volumen", lblFlow:"Geldfluss", lblTarget:"Auswahl & Quote", lblPin:"Betfair vs Pinnacle", lblBook:"Buch BACK / LAY", lblExtra:"Zusatzmärkte", lblForm:"Form", lblPois:"Poisson"
+  },
+  fr: {
+    badge:"TERMINAL DE FLUX D'ORDRES BETFAIR & PINNACLE", title:"RADAR SMART MONEY & CARNET D'ORDRES EN DIRECT",
+    sub:"Déséquilibre réel du carnet Betfair (BACK vs LAY), pics de liquidité et mouvements Pinnacle avant la chute des cotes — limité à 100 membres.",
+    s1:"ROI Historique (1u)", s2:"Taux de Réussite", s3:"Limite VIP", s4:"Marchés Suivis",
+    btnVip:"REJOINDRE LE VIP ($60/mois — Carte / Crypto)", btnTg:"Canal Telegram Gratuit",
+    trTitle:"📊 Journal Audité en Direct (Gains & Pertes)", trSub:"Résultats automatiques issus de quantum_bot.db sans aucune suppression.",
+    calcTitle:"🧮 Simulateur de Bankroll & VIP", calcSub:"Simulation historique (non garantie). Gestion stricte de bankroll requise.",
+    bankLbl:"Votre Bankroll :", profLbl:"Brut Mensuel Est.", netLbl:"Net après $60 VIP",
+    liveHd:"📡 FLUX PRÉ-MATCH EN DIRECT (BETFAIR & PINNACLE)", liveBadge:"AUTO-SYNC",
+    wonHd:"🏆 GAINS RÉCENTS HAUTE LIQUIDITÉ", wonBadge:"VÉRIFIÉ",
+    trustHd:"🛡️ COMMENT FONCTIONNE LE SCANNER",
+    g1t:"1. Betfair Stream API + Pinnacle", g1d:"Analyse le volume réel en EUR, la profondeur BACK/LAY et la confirmation Pinnacle.",
+    g2t:"2. Limité strictement à 100 membres", g2d:"Accès verrouillé à 100 places pour ne jamais casser les cotes pré-match.",
+    g3t:"3. Accès instantané Carte & Crypto", g3d:"Lien d'invitation automatique via Telegram Tribute ou CryptoBot (USDT/TON).",
+    faqHd:"❓ FAQ", q1:"Ai-je besoin d'un compte Betfair Exchange ?", a1:"Non. Betfair est notre radar. Pariez sur Pinnacle, Bet365, Stake ou votre bookmaker habituel.",
+    q2:"Que contient Quantum Genesis VIP ($60/mois) ?", a2:"Alertes 24/7 en temps réel avec noms des équipes, carnet d'ordres et spreads Pinnacle.",
+    footCta:"DÉBLOQUER LE FLUX VIP 24/7 ($60/MOIS)",
+    modDesc:"Accès 24/7 au canal privé Betfair & Pinnacle (limité à 100 membres).",
+    modPay:"CARTE BANCAIRE — TRIBUTE ($60/mois)", modCrypto:"USDT / TON — CRYPTOBOT ($60)", modTg:"VOIR LE CANAL GRATUIT", modClose:"Fermer",
+    openLbl:"🔓 EXEMPLE OUVERT", vipLbl:"🔒 VIP UNIQUEMENT", lockedMsg:"🔒 Verrouillé — Match, Sélection et Alerte en Direct dans le VIP", unlockBtn:"Débloquer ($60)",
+    emptyLive:"Analyse de Betfair Exchange en cours pour de nouvelles anomalies...",
+    lblPool:"Volume", lblFlow:"Flux d'Argent", lblTarget:"Sélection & Cote", lblPin:"Betfair vs Pinnacle", lblBook:"Carnet BACK / LAY", lblExtra:"Autres Marchés", lblForm:"Forme", lblPois:"Poisson"
+  },
+  pt: {
+    badge:"TERMINAL DE FLUXO DE ORDENS BETFAIR & PINNACLE", title:"RADAR EM TEMPO REAL DE SMART MONEY",
+    sub:"Desequilíbrio real do livro de ordens Betfair (BACK vs LAY), picos de liquidez e quedas na Pinnacle antes das casas comuns — limitado a 100 membros.",
+    s1:"ROI Histórico (1u)", s2:"Acerto Auditado", s3:"Limite VIP", s4:"Mercados Monitorados",
+    btnVip:"ENTRAR NO VIP ($60/mês — Cartão / Cripto)", btnTg:"Canal Telegram Grátis",
+    trTitle:"📊 Histórico Auditado ao Vivo (Ganhos e Perdas)", trSub:"Registro automático direto do quantum_bot.db — transparência total.",
+    calcTitle:"🧮 Simulador de Banca e VIP", calcSub:"Simulação histórica (sem garantia). Gestão de banca disciplinada é essencial.",
+    bankLbl:"Sua Banca:", profLbl:"Bruto Mensal Est.", netLbl:"Líquido após $60 VIP",
+    liveHd:"📡 FLUXO PRÉ-JOGO AO VIVO (BETFAIR & PINNACLE)", liveBadge:"AUTO-SYNC",
+    wonHd:"🏆 VITÓRIAS RECENTES DE ALTA LIQUIDEZ", wonBadge:"VERIFICADO",
+    trustHd:"🛡️ COMO O SCANNER FUNCIONA",
+    g1t:"1. Betfair Stream API + Pinnacle", g1d:"Monitora volume real em EUR, profundidade BACK/LAY e confirmação da Pinnacle.",
+    g2t:"2. Limitado a 100 Membros", g2d:"Ao atingir 100 vagas fechamos a entrada para não derrubar nossas próprias odds.",
+    g3t:"3. Acesso Imediato Cartão & Cripto", g3d:"Convite automático via Telegram Tribute ou CryptoBot (USDT/TON).",
+    faqHd:"❓ PERGUNTAS FREQUENTES", q1:"Preciso ter conta na Betfair Exchange?", a1:"Não. A Betfair é o radar. Você aposta na Pinnacle, Bet365, Stake ou qualquer casa.",
+    q2:"O que tem no Quantum Genesis VIP ($60/mês)?", a2:"Alertas 24/7 em tempo real com jogos completos, livro de ordens e spread da Pinnacle.",
+    footCta:"DESBLOQUEAR FLUXO VIP 24/7 ($60/MÊS)",
+    modDesc:"Acesso 24/7 ao canal privado Betfair & Pinnacle (máximo 100 membros).",
+    modPay:"PAGAR COM CARTÃO — TRIBUTE ($60/mês)", modCrypto:"PAGAR EM USDT / TON — CRYPTOBOT ($60)", modTg:"VER CANAL GRATUITO", modClose:"Fechar",
+    openLbl:"🔓 AMOSTRA ABERTA", vipLbl:"🔒 APENAS VIP", lockedMsg:"🔒 Bloqueado — Jogo, Lado e Alerta ao Vivo dentro do VIP", unlockBtn:"Desbloquear ($60)",
+    emptyLive:"Escaneando Betfair Exchange em busca de novas anomalias pré-jogo...",
+    lblPool:"Volume", lblFlow:"Fluxo de Dinheiro", lblTarget:"Lado e Odd", lblPin:"Betfair vs Pinnacle", lblBook:"Livro BACK / LAY", lblExtra:"Mercados Extras", lblForm:"Forma", lblPois:"Poisson"
+  },
+  ru: {
+    badge:"ТЕРМИНАЛ ПОТОКОВ BETFAIR EXCHANGE & PINNACLE", title:"РАДАР КРУПНЫХ ДЕНЕГ И СТАКАНА BETFAIR",
+    sub:"Дисбаланс стакана 3 тика (BACK / LAY), всплески ликвидности и расхождения с линией Pinnacle до обвала кэфов — строго до 100 постоянных участников.",
+    s1:"Исторический ROI (1u)", s2:"Точность (аудит)", s3:"Лимит VIP-клуба", s4:"Матчей в базе",
+    btnVip:"ПОДКЛЮЧИТЬ VIP ($60/мес — Карта / Крипта)", btnTg:"Бесплатный ТГ-радар",
+    trTitle:"📊 Живой журнал аудита (победы и минусы)", trSub:"Автоматический расчёт напрямую из quantum_bot.db без удаления проигрышей.",
+    calcTitle:"🧮 Калькулятор банка и окупаемости VIP", calcSub:"Историческая симуляция (не гарантия). Нужна строгая дисциплина по банку.",
+    bankLbl:"Ваш рабочий банк:", profLbl:"Ожид. прибыль/мес", netLbl:"Чистыми после $60 VIP",
+    liveHd:"📡 ЖИВАЯ ПРЕМАТЧ-ТЕЛЕМЕТРИЯ (BETFAIR & PINNACLE)", liveBadge:"АВТО-СИНК",
+    wonHd:"🏆 СВЕЖИЕ ЗАХОДЫ НА КРУПНЫХ ПУЛАХ", wonBadge:"ПОДТВЕРЖДЕНО",
+    trustHd:"🛡️ КАК РАБОТАЕТ СКАНЕР",
+    g1t:"1. Betfair Stream API + Pinnacle", g1d:"Отслеживает реальные объёмы в EUR, стакан BACK/LAY и подтверждение резкой линии.",
+    g2t:"2. Строгий лимит 100 человек", g2d:"После набора 100 участников вход закрывается, чтобы не прогибать линию самим себе.",
+    g3t:"3. Мгновенный доступ (Карта / USDT)", g3d:"Автовыдача доступа через Telegram Tribute или CryptoBot (USDT/TON).",
+    faqHd:"❓ ЧАСТЫЕ ВОПРОСЫ", q1:"Нужен ли аккаунт на бирже Betfair?", a1:"Нет. Betfair — это радар денег. Ставить можно в Pinnacle, Bet365, Stake или любой удобной БК.",
+    q2:"Что даёт Quantum Genesis VIP ($60/мес)?", a2:"Поток 24/7 в реальном времени без задержек: полные названия матчей, стакан и спред к Pinnacle.",
+    footCta:"ОТКРЫТЬ ДОСТУП К VIP-ПОТОКУ 24/7 ($60/МЕС)",
+    modDesc:"Мгновенный доступ 24/7 в закрытый канал потоков Betfair & Pinnacle (лимит 100 мест).",
+    modPay:"ОПЛАТА КАРТОЙ — TRIBUTE ($60/мес)", modCrypto:"ОПЛАТА USDT / TON — CRYPTOBOT ($60)", modTg:"ОТКРЫТЬ БЕСПЛАТНЫЙ КАНАЛ", modClose:"Закрыть",
+    openLbl:"🔓 ОТКРЫТЫЙ ПРИМЕР", vipLbl:"🔒 ТОЛЬКО VIP", lockedMsg:"🔒 Скрыто — Название матча, исход и мгновенный алерт внутри VIP", unlockBtn:"Открыть ($60)",
+    emptyLive:"Сканируем Betfair Exchange на свежие прематч-аномалии...",
+    lblPool:"Пул", lblFlow:"Поток денег", lblTarget:"Исход и Кэф", lblPin:"Betfair vs Pinnacle", lblBook:"Стакан BACK / LAY", lblExtra:"Доп. рынки", lblForm:"Форма", lblPois:"Пуассон"
+  }
+};
+
+let LANG = 'en';
+let DATA = {active:[], won:[], recent_settled:[], total_tracked:2424};
+
+const setT = (id, v) => { const el = document.getElementById(id); if (el && v) el.innerText = v; };
+function openModal(){ document.getElementById('payModal').classList.add('open'); }
+function closeModal(){ document.getElementById('payModal').classList.remove('open'); }
+
+function updateCalc(){
+  const bank = parseInt(document.getElementById('bank-slider').value || '1000', 10);
+  const stake = bank * 0.05;
+  const gross = Math.round(stake * 41 * 0.211);
+  const net = gross - 60;
+  setT('bank-val', '$' + bank.toLocaleString());
+  setT('prof-val', '+$' + gross.toLocaleString());
+  setT('net-val', (net >= 0 ? '+$' : '-$') + Math.abs(net).toLocaleString() + (LANG==='ru' ? '/мес' : '/mo'));
+  setT('calc-note', `Bank $${bank.toLocaleString()} • 5% flat = $${Math.round(stake)}/bet`);
+}
+
+function setLang(l){
+  LANG = I18N[l] ? l : 'en';
+  document.documentElement.lang = LANG;
+  const sel = document.getElementById('lang-sel');
+  if (sel) sel.value = LANG;
+  const t = I18N[LANG];
+  setT('t-badge', t.badge); setT('t-title', t.title); setT('t-sub', t.sub);
+  setT('t-s1', t.s1); setT('t-s2', t.s2); setT('t-s3', t.s3); setT('t-s4', t.s4);
+  setT('t-btn-vip', t.btnVip); setT('t-btn-tg', t.btnTg);
+  setT('t-tr-title', t.trTitle); setT('t-tr-sub', t.trSub);
+  setT('t-calc-title', t.calcTitle); setT('t-calc-sub', t.calcSub);
+  setT('t-bank-lbl', t.bankLbl); setT('t-prof-lbl', t.profLbl); setT('t-net-lbl', t.netLbl);
+  setT('t-live-hd', t.liveHd); setT('t-live-badge', t.liveBadge);
+  setT('t-won-hd', t.wonHd); setT('t-won-badge', t.wonBadge);
+  setT('t-trust-hd', t.trustHd);
+  setT('t-g1-t', t.g1t); setT('t-g1-d', t.g1d); setT('t-g2-t', t.g2t); setT('t-g2-d', t.g2d); setT('t-g3-t', t.g3t); setT('t-g3-d', t.g3d);
+  setT('t-faq-hd', t.faqHd); setT('t-q1', t.q1); setT('t-a1', t.a1); setT('t-q2', t.q2); setT('t-a2', t.a2);
+  setT('t-foot-cta', t.footCta); setT('t-mod-desc', t.modDesc);
+  setT('t-mod-pay', t.modPay); setT('t-mod-crypto', t.modCrypto); setT('t-mod-tg', t.modTg); setT('t-mod-close', t.modClose);
+  updateCalc();
+  renderData(DATA);
+}
+
+function renderData(d){
+  DATA = d;
+  const t = I18N[LANG];
+  if (d.total_tracked) setT('total-mk', d.total_tracked.toLocaleString());
+  if (d.updated_utc) setT('val-updated', d.updated_utc);
+  if (d.summary){
+    if (d.summary.gc_roi) setT('val-roi', d.summary.gc_roi);
+    if (d.summary.gc_wr) setT('val-wr', d.summary.gc_wr);
+  }
+
+  const tbody = document.getElementById('settled-tbody');
+  if (tbody){
+    tbody.innerHTML = (d.recent_settled || []).map(m => {
+      const side = LANG === 'ru' ? m.side_ru : m.side_en;
+      const ico = m.won ? '✅' : '❌';
+      return `<tr><td>${ico} ${m.name}</td><td>${side} @ ${m.odd}</td><td><b>${m.score}</b></td><td>€${m.pool.toLocaleString()}</td></tr>`;
+    }).join('') || '<tr><td colspan="4">Syncing settled matches...</td></tr>';
+  }
+
+  const liveBox = document.getElementById('live-container');
+  liveBox.innerHTML = (d.active || []).map((m, idx) => {
+    const isFree = idx < 2;
+    const side = LANG === 'ru' ? m.side_ru : m.side_en;
+    return `
+      <div class="card ${isFree ? 'card-free' : ''}">
+        <div class="card-top">
+          <span>🏆 ${m.comp}</span>
+          <span>🕒 ${m.time} • <b style="color:${isFree ? '#00e5ff' : '#f59e0b'}">${isFree ? t.openLbl : t.vipLbl}</b></span>
+        </div>
+        <div class="match-title">
+          <span class="${isFree ? '' : 'blur-text'}">${isFree ? m.name : '██████ FC vs ██████ United'}</span>
+          <span class="badge">${t.lblPool}: €${m.pool.toLocaleString()}</span>
+        </div>
+        <div class="metrics">
+          <div class="m-item"><span>${t.lblFlow}</span><b>${m.share}% (€${m.mon.toLocaleString()})</b></div>
+          <div class="m-item"><span>${t.lblTarget}</span><b class="${isFree ? '' : 'blur-text'}">${isFree ? side + ' @ ' + m.odd : 'LOCKED @ ' + m.odd}</b></div>
+          <div class="m-item"><span>${t.lblPin}</span><b>BF ${m.bf_open}→${m.odd} | PIN ${m.pin_open}→${m.pin_odd}</b></div>
+          <div class="m-item"><span>${t.lblBook}</span><b style="color:#10b981">Imb ${m.imb>=0?'+':''}${m.imb} (€${m.bk.toLocaleString()} / €${m.ly.toLocaleString()})</b></div>
+        </div>
+        <div class="dyn-bar">📈 €${m.prev_pool.toLocaleString()} → €${m.pool.toLocaleString()} (+€${m.diff_pool.toLocaleString()})</div>
+        ${isFree ? `
+          <div class="telemetry-grid">
+            <div class="t-box"><b>${t.lblExtra}</b>${m.ov_str}<br>${m.btts_str}</div>
+            <div class="t-box"><b>${t.lblForm}</b>${m.form_str}</div>
+            <div class="t-box"><b>${t.lblPois}</b>${m.poisson_str}</div>
+          </div>
+        ` : `
+          <div class="lock-overlay">
+            <span>${t.lockedMsg}</span>
+            <button class="btn-sm" onclick="openModal()">${t.unlockBtn}</button>
+          </div>
+        `}
+      </div>
+    `;
+  }).join('') || `<div class="card">${t.emptyLive}</div>`;
+
+  const wonBox = document.getElementById('won-container');
+  wonBox.innerHTML = (d.won || []).map(m => {
+    const side = LANG === 'ru' ? m.side_ru : m.side_en;
+    return `
+      <div class="card">
+        <div class="card-top"><span>🏆 ${m.comp}</span><span style="color:#10b981;font-weight:800;">✅ FT ${m.score}</span></div>
+        <div class="match-title"><span>${m.name}</span><span class="badge">€${m.pool.toLocaleString()}</span></div>
+        <div class="metrics">
+          <div class="m-item"><span>${t.lblFlow}</span><b>${side} (${m.share}%)</b></div>
+          <div class="m-item"><span>${t.lblTarget}</span><b style="color:#10b981">@ ${m.odd} (Pin ${m.pin_odd})</b></div>
+          <div class="m-item"><span>${t.lblBook}</span><b>Imb ${m.imb>=0?'+':''}${m.imb} (€${m.bk.toLocaleString()} / €${m.ly.toLocaleString()})</b></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function fetchLoop(){
+  try {
+    const r = await fetch('./data.json?t=' + Date.now());
+    if (r.ok) renderData(await r.json());
+  } catch(e){}
+}
+
+const urlLang = new URLSearchParams(window.location.search).get('lang');
+setLang(urlLang && I18N[urlLang] ? urlLang : 'en');
+fetchLoop();
+setInterval(fetchLoop, 60000);
+</script>
+</body>
+</html>
