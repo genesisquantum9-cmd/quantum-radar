@@ -426,7 +426,7 @@ function renderData(d){
           <div class="m-item"><span>${t.lblPin}</span><b>BF ${m.bf_open}→${m.odd} | ${m.pin_odd > 1.02 ? ("PIN " + m.pin_open + "→" + m.pin_odd) : "PIN N/A"}</b></div>
           <div class="m-item"><span>${t.lblBook}</span><b style="color:#10b981">Imb ${m.imb>=0?'+':''}${m.imb} (€${m.bk.toLocaleString()} / €${m.ly.toLocaleString()})</b></div>
         </div>
-        ${m.diff_pool > 0 ? "<div class="dyn-bar">📈 €" + m.prev_pool.toLocaleString() + " → €" + m.pool.toLocaleString() + " (+€" + m.diff_pool.toLocaleString() + ")</div>" : "<div class="dyn-bar">📊 Matched Pool: €" + m.pool.toLocaleString() + "</div>"}
+        ${m.diff_pool > 0 ? '<div class="dyn-bar">📈 €' + m.prev_pool.toLocaleString() + ' → €' + m.pool.toLocaleString() + ' (+€' + m.diff_pool.toLocaleString() + ')</div>' : '<div class="dyn-bar">📊 Matched Pool: €' + m.pool.toLocaleString() + '</div>'}
         ${isFree ? `
           <div class="telemetry-grid">
             <div class="t-box"><b>${t.lblExtra}</b>${m.ov_str}<br>${m.btts_str}</div>
